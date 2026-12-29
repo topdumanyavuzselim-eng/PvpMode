@@ -32,6 +32,12 @@ jobs:
           test -f PvpMod/build.gradle
           test -f PvpMod/src/main/resources/fabric.mod.json
 
+      - name: Print source for repair
+        run: |
+          echo "===== Visuals.java SOURCE BEGIN ====="
+          cat PvpMod/src/main/java/com/ornek/pvp/Visuals.java
+          echo "===== Visuals.java SOURCE END ====="
+
       - name: Build Fabric mod
         run: gradle --no-daemon -p PvpMod clean build
 
