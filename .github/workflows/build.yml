@@ -32,11 +32,28 @@ jobs:
           test -f PvpMod/build.gradle
           test -f PvpMod/src/main/resources/fabric.mod.json
 
-      - name: Print source for repair
+      - name: Fix Visuals local variable conflicts
         run: |
-          echo "===== Visuals.java SOURCE BEGIN ====="
-          cat PvpMod/src/main/java/com/ornek/pvp/Visuals.java
-          echo "===== Visuals.java SOURCE END ====="
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("PvpMod/src/main/java/com/ornek/pvp/Visuals.java")
+          source = path.read_text()
+          old = """        Vec3d last = null;
+                  int i = 0;
+                  for (Vec3d p : trail) {
+                      if (last != null) line(v, m, last, p, UI.accent(i++));
+                      last = p;
+                  }"""
+          new = """        Vec3d trailLast = null;
+                  int trailIndex = 0;
+                  for (Vec3d p : trail) {
+                      if (trailLast != null) line(v, m, trailLast, p, UI.accent(trailIndex++));
+                      trailLast = p;
+                  }"""
+          if old not in source:
+              raise SystemExit("Expected trail variable block not found; refusing to alter source unexpectedly.")
+          path.write_text(source.replace(old, new, 1))
+          PY
 
       - name: Build Fabric mod
         run: gradle --no-daemon -p PvpMod clean build
